@@ -15,7 +15,6 @@ interface Props {
   onOuvrirGroupe: (groupe: GroupeMusculaire) => void
   onOuvrirHistorique: () => void
   onOuvrirProgramme: () => void
-  onLancerProgramme: () => void
 }
 
 const HEURES_BIENTOT_DISPONIBLE = 60
@@ -36,7 +35,6 @@ export function AccueilScreen({
   onOuvrirGroupe,
   onOuvrirHistorique,
   onOuvrirProgramme,
-  onLancerProgramme,
 }: Props) {
   const [tri, setTri] = useState(false)
   const [selection, setSelection] = useState<GroupeMusculaire[]>([])
@@ -87,14 +85,6 @@ export function AccueilScreen({
         <h1 className="text-2xl font-semibold">Musculation</h1>
         <div className="flex items-center gap-2">
           <IndicateurSync onClick={onOuvrirReglages} />
-          <button
-            type="button"
-            onClick={onLancerProgramme}
-            aria-label="Lancer un programme"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-accent text-lg text-slate-950"
-          >
-            ▶️
-          </button>
           <button
             type="button"
             onClick={onOuvrirReglages}

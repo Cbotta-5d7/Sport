@@ -10,6 +10,7 @@ import { LancerProgrammeScreen } from './features/seance/LancerProgrammeScreen'
 import { VueProgrammeEnCoursScreen } from './features/seance/VueProgrammeEnCoursScreen'
 import { FinSeanceScreen } from './features/seance/FinSeanceScreen'
 import { BanniereSeanceEnCours } from './features/seance/BanniereSeanceEnCours'
+import { BoutonProgrammeFlottant } from './features/seance/BoutonProgrammeFlottant'
 import { ReglagesScreen } from './features/reglages/ReglagesScreen'
 import { SauvegardesScreen } from './features/reglages/SauvegardesScreen'
 import { ExercicesListScreen } from './features/exercices/ExercicesListScreen'
@@ -123,7 +124,6 @@ function App() {
         onOuvrirGroupe={(groupe) => naviguer({ nom: 'groupeDetail', groupe })}
         onOuvrirHistorique={() => naviguer({ nom: 'historique' })}
         onOuvrirProgramme={() => naviguer({ nom: 'programme' })}
-        onLancerProgramme={() => naviguer({ nom: 'lancerProgramme' })}
       />
     )
   } else if (vue.nom === 'lancerProgramme') {
@@ -250,6 +250,12 @@ function App() {
           onReprendre={(seanceId, modeProgramme) =>
             naviguer(modeProgramme ? { nom: 'vueProgramme', seanceId } : { nom: 'seance', seanceId })
           }
+        />
+      )}
+      {vue.nom !== 'vueProgramme' && vue.nom !== 'lancerProgramme' && (
+        <BoutonProgrammeFlottant
+          onVoirProgression={(seanceId) => naviguer({ nom: 'vueProgramme', seanceId })}
+          onLancerProgramme={() => naviguer({ nom: 'lancerProgramme' })}
         />
       )}
       {contenu}
