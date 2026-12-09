@@ -124,6 +124,8 @@ function App() {
         onOuvrirGroupe={(groupe) => naviguer({ nom: 'groupeDetail', groupe })}
         onOuvrirHistorique={() => naviguer({ nom: 'historique' })}
         onOuvrirProgramme={() => naviguer({ nom: 'programme' })}
+        onVoirProgressionProgramme={(seanceId) => naviguer({ nom: 'vueProgramme', seanceId })}
+        onLancerProgramme={() => naviguer({ nom: 'lancerProgramme' })}
       />
     )
   } else if (vue.nom === 'lancerProgramme') {
@@ -252,7 +254,7 @@ function App() {
           }
         />
       )}
-      {vue.nom !== 'vueProgramme' && vue.nom !== 'lancerProgramme' && (
+      {vue.nom !== 'vueProgramme' && vue.nom !== 'lancerProgramme' && vue.nom !== 'accueil' && vue.nom !== 'seance' && (
         <BoutonProgrammeFlottant
           onVoirProgression={(seanceId) => naviguer({ nom: 'vueProgramme', seanceId })}
           onLancerProgramme={() => naviguer({ nom: 'lancerProgramme' })}

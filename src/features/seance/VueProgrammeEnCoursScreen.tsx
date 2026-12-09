@@ -74,15 +74,17 @@ export function VueProgrammeEnCoursScreen({ seanceId, onOuvrirExercice, onVoirAc
           const totalPrevu = liste.reduce((acc, se) => acc + (progression.get(se.id)?.prevu ?? 0), 0)
           const complet = totalPrevu > 0 && totalFait >= totalPrevu
           return (
-            <button
+            <div
               key={groupe}
-              type="button"
-              onClick={() => onOuvrirExercice(liste[0].exerciceId)}
-              className={`rounded-2xl border px-4 py-3 text-left ${
+              className={`rounded-2xl border px-4 py-3 ${
                 complet ? 'border-emerald-300 bg-emerald-50' : 'border-slate-200 bg-white'
               }`}
             >
-              <div className="mb-2 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => onOuvrirExercice(liste[0].exerciceId)}
+                className="mb-2 flex w-full items-center justify-between text-left"
+              >
                 <h2 className="text-lg font-semibold text-slate-900">
                   {complet ? '✓ ' : ''}
                   {groupe}
@@ -90,7 +92,7 @@ export function VueProgrammeEnCoursScreen({ seanceId, onOuvrirExercice, onVoirAc
                 <span className="text-sm text-slate-500">
                   {totalFait}/{totalPrevu} séries
                 </span>
-              </div>
+              </button>
               <div className="flex flex-col gap-1">
                 {liste.map((se) => {
                   const p = progression.get(se.id)
@@ -98,18 +100,23 @@ export function VueProgrammeEnCoursScreen({ seanceId, onOuvrirExercice, onVoirAc
                   const prevu = p?.prevu ?? 0
                   const exoComplet = prevu > 0 && fait >= prevu
                   return (
-                    <div key={se.id} className="flex items-center justify-between text-sm">
+                    <button
+                      key={se.id}
+                      type="button"
+                      onClick={() => onOuvrirExercice(se.exerciceId)}
+                      className="flex w-full items-center justify-between py-1 text-left text-sm"
+                    >
                       <span className={exoComplet ? 'text-emerald-700 line-through' : 'text-slate-700'}>
                         {se.exercice.nom}
                       </span>
                       <span className={exoComplet ? 'text-emerald-600' : 'text-slate-400'}>
                         {fait}/{prevu}
                       </span>
-                    </div>
+                    </button>
                   )
                 })}
               </div>
-            </button>
+            </div>
           )
         })}
       </div>
