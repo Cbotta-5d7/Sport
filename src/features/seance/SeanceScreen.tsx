@@ -385,11 +385,11 @@ export function SeanceScreen({
             <IndicateurSync />
             <button
               type="button"
-              onClick={onVoirVueProgramme ?? onVoirAccueil}
-              aria-label={onVoirVueProgramme ? 'Voir la séance en cours' : "Voir l'accueil"}
+              onClick={() => (seance?.modeProgramme && onVoirVueProgramme ? onVoirVueProgramme() : onVoirAccueil())}
+              aria-label={seance?.modeProgramme ? 'Voir la séance en cours' : "Voir l'accueil"}
               className="flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-slate-300 text-slate-600"
             >
-              {onVoirVueProgramme ? '📋' : '🏠'}
+              {seance?.modeProgramme ? '📋' : '🏠'}
             </button>
             <button
               type="button"

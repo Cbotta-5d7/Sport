@@ -168,6 +168,7 @@ export function SelectionScreen({ groupes, onRetour, onDemarrer }: Props) {
       notes: '',
       dejaTerminee: false,
       programmeId: donnees?.programmeId ?? null,
+      modeProgramme: false,
     })
     for (const [index, e] of exercicesCoches.entries()) {
       const seanceExerciceId = await db.seanceExercices.add({

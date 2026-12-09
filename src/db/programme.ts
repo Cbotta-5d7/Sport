@@ -81,6 +81,7 @@ export async function demarrerSeanceDepuisProgramme(programmeId: number): Promis
     notes: '',
     dejaTerminee: false,
     programmeId,
+    modeProgramme: true,
   })
   for (const [index, pe] of exercices.entries()) {
     const seanceExerciceId = await db.seanceExercices.add({
