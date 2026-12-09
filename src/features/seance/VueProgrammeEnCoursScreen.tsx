@@ -1,6 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '../../db/schema'
-import { seanceExercicesAvecDetails, seriesPourSeanceExercice, type SeanceExerciceAvecExercice } from '../../db/queries'
+import {
+  seanceExercicesAvecDetails,
+  seriesFaitesAujourdhuiPourExercice,
+  type SeanceExerciceAvecExercice,
+} from '../../db/queries'
 import { lirePrevisionSeries } from '../../db/prevision'
 import { useChronometre, formatDuree } from '../../hooks/useChronometre'
 import type { GroupeMusculaire } from '../../db/types'
@@ -20,8 +24,10 @@ export function VueProgrammeEnCoursScreen({ seanceId, onOuvrirExercice, onVoirAc
     async () => {
       const entries = await Promise.all(
         seanceExercices.map(async (se) => {
-          const [prevu, series] = await Promise.all([lirePrevisionSeries(se.id), seriesPourSeanceExercice(se.id)])
-          const fait = series.filter((s) => s.type !== 'échauffement').length
+          const [prevu, fait] = await Promise.all([
+            lirePrevisionSeries(se.id),
+            seriesFaitesAujourdhuiPourExercice(se.exerciceId),
+          ])
           return [se.id, { fait, prevu: prevu ?? se.exercice.seriesCibleDefaut }] as const
         }),
       )

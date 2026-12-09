@@ -245,7 +245,7 @@ function App() {
 
   return (
     <>
-      {vue.nom !== 'seance' && (
+      {vue.nom !== 'seance' && vue.nom !== 'vueProgramme' && (
         <BanniereSeanceEnCours
           onReprendre={(seanceId, modeProgramme) =>
             naviguer(modeProgramme ? { nom: 'vueProgramme', seanceId } : { nom: 'seance', seanceId })
