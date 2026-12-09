@@ -6,11 +6,8 @@ import { synchroniserMaintenant } from './sync/synchroniser'
 import { AccueilScreen } from './features/accueil/AccueilScreen'
 import { SelectionScreen } from './features/selection/SelectionScreen'
 import { SeanceScreen } from './features/seance/SeanceScreen'
-import { LancerProgrammeScreen } from './features/seance/LancerProgrammeScreen'
-import { VueProgrammeEnCoursScreen } from './features/seance/VueProgrammeEnCoursScreen'
 import { FinSeanceScreen } from './features/seance/FinSeanceScreen'
 import { BanniereSeanceEnCours } from './features/seance/BanniereSeanceEnCours'
-import { BoutonProgrammeFlottant } from './features/seance/BoutonProgrammeFlottant'
 import { ReglagesScreen } from './features/reglages/ReglagesScreen'
 import { SauvegardesScreen } from './features/reglages/SauvegardesScreen'
 import { ExercicesListScreen } from './features/exercices/ExercicesListScreen'
@@ -47,9 +44,7 @@ type Vue =
   | { nom: 'chargement' }
   | { nom: 'accueil' }
   | { nom: 'selection'; groupes: GroupeMusculaire[] }
-  | { nom: 'lancerProgramme' }
-  | { nom: 'vueProgramme'; seanceId: number }
-  | { nom: 'seance'; seanceId: number; exerciceInitialId?: number }
+  | { nom: 'seance'; seanceId: number }
   | { nom: 'finSeance'; seanceId: number }
   | { nom: 'reglages' }
   | { nom: 'sauvegardes' }
@@ -75,11 +70,7 @@ function App() {
         navigator.storage.persist().catch(() => {})
       }
       const enCours = await seanceEnCours()
-      const vueInitiale: Vue = enCours
-        ? enCours.modeProgramme
-          ? { nom: 'vueProgramme', seanceId: enCours.id }
-          : { nom: 'seance', seanceId: enCours.id }
-        : { nom: 'accueil' }
+      const vueInitiale: Vue = enCours ? { nom: 'seance', seanceId: enCours.id } : { nom: 'accueil' }
       window.history.replaceState(vueInitiale, '')
       setVue(vueInitiale)
       synchroniserMaintenant().catch(() => {})
@@ -124,25 +115,6 @@ function App() {
         onOuvrirGroupe={(groupe) => naviguer({ nom: 'groupeDetail', groupe })}
         onOuvrirHistorique={() => naviguer({ nom: 'historique' })}
         onOuvrirProgramme={() => naviguer({ nom: 'programme' })}
-        onVoirProgressionProgramme={(seanceId) => naviguer({ nom: 'vueProgramme', seanceId })}
-        onLancerProgramme={() => naviguer({ nom: 'lancerProgramme' })}
-      />
-    )
-  } else if (vue.nom === 'lancerProgramme') {
-    contenu = (
-      <LancerProgrammeScreen
-        onRetour={() => naviguer({ nom: 'accueil' })}
-        onDemarre={(seanceId) => naviguer({ nom: 'vueProgramme', seanceId })}
-      />
-    )
-  } else if (vue.nom === 'vueProgramme') {
-    contenu = (
-      <VueProgrammeEnCoursScreen
-        seanceId={vue.seanceId}
-        onOuvrirExercice={(exerciceId) =>
-          naviguer({ nom: 'seance', seanceId: vue.seanceId, exerciceInitialId: exerciceId })
-        }
-        onVoirAccueil={() => naviguer({ nom: 'accueil' })}
       />
     )
   } else if (vue.nom === 'selection') {
@@ -157,8 +129,6 @@ function App() {
     contenu = (
       <SeanceScreen
         seanceId={vue.seanceId}
-        exerciceInitialId={vue.exerciceInitialId}
-        onVoirVueProgramme={() => naviguer({ nom: 'vueProgramme', seanceId: vue.seanceId })}
         onTerminee={() => naviguer({ nom: 'finSeance', seanceId: vue.seanceId })}
         onAnnulee={() => naviguer({ nom: 'accueil' })}
         onVoirAccueil={() => naviguer({ nom: 'accueil' })}
@@ -247,18 +217,8 @@ function App() {
 
   return (
     <>
-      {vue.nom !== 'seance' && vue.nom !== 'vueProgramme' && (
-        <BanniereSeanceEnCours
-          onReprendre={(seanceId, modeProgramme) =>
-            naviguer(modeProgramme ? { nom: 'vueProgramme', seanceId } : { nom: 'seance', seanceId })
-          }
-        />
-      )}
-      {vue.nom !== 'vueProgramme' && vue.nom !== 'lancerProgramme' && vue.nom !== 'accueil' && vue.nom !== 'seance' && (
-        <BoutonProgrammeFlottant
-          onVoirProgression={(seanceId) => naviguer({ nom: 'vueProgramme', seanceId })}
-          onLancerProgramme={() => naviguer({ nom: 'lancerProgramme' })}
-        />
+      {vue.nom !== 'seance' && (
+        <BanniereSeanceEnCours onReprendre={(seanceId) => naviguer({ nom: 'seance', seanceId })} />
       )}
       {contenu}
     </>

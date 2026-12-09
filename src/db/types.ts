@@ -104,11 +104,6 @@ export interface Seance {
   // cette séance représente, sans avoir à deviner après coup d'après les exercices réellement faits
   // (une séance réelle dévie souvent du plan — exercice remplacé, série en plus/en moins).
   programmeId: number | null
-  // true si la séance a été lancée via le mode "programme" (bouton ▶️, tous les exercices du
-  // programme ajoutés d'un coup), false pour le mode manuel (choix de groupe puis d'exercices).
-  // Stocké sur la séance (pas seulement dans l'état de navigation) pour que le bouton 📋/🏠 et la
-  // reprise de séance restent corrects même après un rechargement ou une réouverture de l'app.
-  modeProgramme: boolean
 }
 
 export interface SeanceExercice {

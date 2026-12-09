@@ -3,7 +3,6 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { etatsGroupes } from '../../db/queries'
 import { tableauBordSemaine } from '../../db/dashboard'
 import { formatDelaiRelatif } from '../../utils/dates'
-import { useActionProgrammeDuJour } from '../../hooks/useActionProgrammeDuJour'
 import { IndicateurSync } from '../reglages/IndicateurSync'
 import { RecapClotureSemaine } from './RecapClotureSemaine'
 import type { GroupeMusculaire } from '../../db/types'
@@ -16,8 +15,6 @@ interface Props {
   onOuvrirGroupe: (groupe: GroupeMusculaire) => void
   onOuvrirHistorique: () => void
   onOuvrirProgramme: () => void
-  onVoirProgressionProgramme: (seanceId: number) => void
-  onLancerProgramme: () => void
 }
 
 const HEURES_BIENTOT_DISPONIBLE = 60
@@ -38,12 +35,9 @@ export function AccueilScreen({
   onOuvrirGroupe,
   onOuvrirHistorique,
   onOuvrirProgramme,
-  onVoirProgressionProgramme,
-  onLancerProgramme,
 }: Props) {
   const [tri, setTri] = useState(false)
   const [selection, setSelection] = useState<GroupeMusculaire[]>([])
-  const ouvrirProgrammeDuJour = useActionProgrammeDuJour(onVoirProgressionProgramme, onLancerProgramme)
 
   // Les couleurs de disponibilité dépendent du temps réel écoulé, pas seulement des écritures en
   // base : sans ce tick, useLiveQuery ne recalcule que sur changement de données et l'écran reste
@@ -91,14 +85,6 @@ export function AccueilScreen({
         <h1 className="text-2xl font-semibold">Musculation</h1>
         <div className="flex items-center gap-2">
           <IndicateurSync onClick={onOuvrirReglages} />
-          <button
-            type="button"
-            onClick={ouvrirProgrammeDuJour}
-            aria-label="Voir le programme du jour"
-            className="flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-accent text-lg text-slate-950"
-          >
-            ▶️
-          </button>
           <button
             type="button"
             onClick={onOuvrirReglages}

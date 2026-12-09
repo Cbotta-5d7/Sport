@@ -37,8 +37,6 @@ interface Props {
   onAnnulee: () => void
   onVoirAccueil: () => void
   onVoirHistorique: () => void
-  exerciceInitialId?: number
-  onVoirVueProgramme?: () => void
 }
 
 interface EntreeEnCours {
@@ -46,31 +44,13 @@ interface EntreeEnCours {
   reps: number
 }
 
-export function SeanceScreen({
-  seanceId,
-  onTerminee,
-  onAnnulee,
-  onVoirAccueil,
-  onVoirHistorique,
-  exerciceInitialId,
-  onVoirVueProgramme,
-}: Props) {
+export function SeanceScreen({ seanceId, onTerminee, onAnnulee, onVoirAccueil, onVoirHistorique }: Props) {
   const seance = useLiveQuery(() => db.seances.get(seanceId), [seanceId])
   const seanceExercices = useLiveQuery(() => seanceExercicesAvecDetails(seanceId), [seanceId], [])
 
   const [ongletActif, setOngletActif] = useState(0)
   const indexActif = Math.min(ongletActif, Math.max(0, seanceExercices.length - 1))
   const seActuel = seanceExercices[indexActif]
-
-  // Lancé depuis la vue programme ("joue" un groupe précis) : positionne l'onglet une seule fois,
-  // dès que la liste est chargée, sans gêner la navigation manuelle ensuite.
-  const ongletInitialApplique = useRef(false)
-  useEffect(() => {
-    if (ongletInitialApplique.current || exerciceInitialId == null || seanceExercices.length === 0) return
-    const index = seanceExercices.findIndex((se) => se.exerciceId === exerciceInitialId)
-    if (index >= 0) setOngletActif(index)
-    ongletInitialApplique.current = true
-  }, [exerciceInitialId, seanceExercices])
 
   useWakeLock(true)
   const dureeSec = useChronometre(seance?.dateDebut)
@@ -385,11 +365,11 @@ export function SeanceScreen({
             <IndicateurSync />
             <button
               type="button"
-              onClick={() => (seance?.modeProgramme && onVoirVueProgramme ? onVoirVueProgramme() : onVoirAccueil())}
-              aria-label={seance?.modeProgramme ? 'Voir la séance en cours' : "Voir l'accueil"}
+              onClick={onVoirAccueil}
+              aria-label="Voir l'accueil"
               className="flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-slate-300 text-slate-600"
             >
-              {seance?.modeProgramme ? '📋' : '🏠'}
+              🏠
             </button>
             <button
               type="button"
