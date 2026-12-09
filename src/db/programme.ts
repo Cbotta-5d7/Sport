@@ -1,7 +1,8 @@
 import { db } from './schema'
 import type { Exercice, GroupeMusculaire, Programme, ProgrammeExercice } from './types'
 import { GROUPES_PAR_PRIORITE } from './types'
-import { estDansSemaine } from '../utils/dates'
+import { estDansSemaine, nowIso } from '../utils/dates'
+import { definirPrevisionSeries } from './prevision'
 
 export interface TotalSeriesGroupe {
   groupe: GroupeMusculaire
@@ -62,6 +63,36 @@ export async function exercicesProgramme(programmeId: number): Promise<Programme
     if (exercice) resultats.push({ ...pe, exercice })
   }
   return resultats
+}
+
+// Mode "lancer un programme" : crée directement une séance avec TOUS les exercices du programme
+// choisi (toutes les séries prévues pré-remplies depuis sa définition), sans passer par le choix
+// manuel d'exercices. La saisie elle-même reste identique au mode manuel (SeanceScreen inchangé) ;
+// seule la vue d'ensemble (VueProgrammeEnCoursScreen) est nouvelle.
+export async function demarrerSeanceDepuisProgramme(programmeId: number): Promise<number> {
+  const exercices = await exercicesProgramme(programmeId)
+  const maintenant = nowIso()
+  const seanceId = await db.seances.add({
+    date: maintenant,
+    dateDebut: maintenant,
+    dateFin: null,
+    dureeSec: 0,
+    statut: 'en_cours',
+    notes: '',
+    dejaTerminee: false,
+    programmeId,
+  })
+  for (const [index, pe] of exercices.entries()) {
+    const seanceExerciceId = await db.seanceExercices.add({
+      seanceId,
+      exerciceId: pe.exerciceId,
+      ordre: index,
+      statut: 'a_faire',
+      remplaceExerciceId: null,
+    })
+    await definirPrevisionSeries(seanceExerciceId, pe.seriesCibles)
+  }
+  return seanceId
 }
 
 export async function creerProgramme(nom: string): Promise<number> {

@@ -4,9 +4,18 @@ interface Props {
   programmes: Programme[]
   numeroSeanceSemaine: number
   onChoisir: (programme: Programme | null) => void
+  // Mode "lancer un programme" : le choix est obligatoire, pas d'option "séance libre".
+  masquerAucun?: boolean
+  onAnnuler?: () => void
 }
 
-export function ModaleChoixProgramme({ programmes, numeroSeanceSemaine, onChoisir }: Props) {
+export function ModaleChoixProgramme({
+  programmes,
+  numeroSeanceSemaine,
+  onChoisir,
+  masquerAucun,
+  onAnnuler,
+}: Props) {
   return (
     <div className="fixed inset-0 z-30 flex items-end justify-center bg-black/60">
       <div
@@ -30,13 +39,25 @@ export function ModaleChoixProgramme({ programmes, numeroSeanceSemaine, onChoisi
             </button>
           ))}
         </div>
-        <button
-          type="button"
-          onClick={() => onChoisir(null)}
-          className="min-h-12 w-full rounded-2xl border border-dashed border-slate-300 text-sm text-slate-500"
-        >
-          Aucun programme (séance libre)
-        </button>
+        {masquerAucun ? (
+          onAnnuler && (
+            <button
+              type="button"
+              onClick={onAnnuler}
+              className="min-h-12 w-full rounded-2xl border border-slate-300 text-sm text-slate-500"
+            >
+              Annuler
+            </button>
+          )
+        ) : (
+          <button
+            type="button"
+            onClick={() => onChoisir(null)}
+            className="min-h-12 w-full rounded-2xl border border-dashed border-slate-300 text-sm text-slate-500"
+          >
+            Aucun programme (séance libre)
+          </button>
+        )}
       </div>
     </div>
   )

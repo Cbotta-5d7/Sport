@@ -6,6 +6,8 @@ import { synchroniserMaintenant } from './sync/synchroniser'
 import { AccueilScreen } from './features/accueil/AccueilScreen'
 import { SelectionScreen } from './features/selection/SelectionScreen'
 import { SeanceScreen } from './features/seance/SeanceScreen'
+import { LancerProgrammeScreen } from './features/seance/LancerProgrammeScreen'
+import { VueProgrammeEnCoursScreen } from './features/seance/VueProgrammeEnCoursScreen'
 import { FinSeanceScreen } from './features/seance/FinSeanceScreen'
 import { BanniereSeanceEnCours } from './features/seance/BanniereSeanceEnCours'
 import { ReglagesScreen } from './features/reglages/ReglagesScreen'
@@ -44,7 +46,9 @@ type Vue =
   | { nom: 'chargement' }
   | { nom: 'accueil' }
   | { nom: 'selection'; groupes: GroupeMusculaire[] }
-  | { nom: 'seance'; seanceId: number }
+  | { nom: 'lancerProgramme' }
+  | { nom: 'vueProgramme'; seanceId: number }
+  | { nom: 'seance'; seanceId: number; exerciceInitialId?: number; depuisProgramme?: boolean }
   | { nom: 'finSeance'; seanceId: number }
   | { nom: 'reglages' }
   | { nom: 'sauvegardes' }
@@ -115,6 +119,24 @@ function App() {
         onOuvrirGroupe={(groupe) => naviguer({ nom: 'groupeDetail', groupe })}
         onOuvrirHistorique={() => naviguer({ nom: 'historique' })}
         onOuvrirProgramme={() => naviguer({ nom: 'programme' })}
+        onLancerProgramme={() => naviguer({ nom: 'lancerProgramme' })}
+      />
+    )
+  } else if (vue.nom === 'lancerProgramme') {
+    contenu = (
+      <LancerProgrammeScreen
+        onRetour={() => naviguer({ nom: 'accueil' })}
+        onDemarre={(seanceId) => naviguer({ nom: 'vueProgramme', seanceId })}
+      />
+    )
+  } else if (vue.nom === 'vueProgramme') {
+    contenu = (
+      <VueProgrammeEnCoursScreen
+        seanceId={vue.seanceId}
+        onOuvrirExercice={(exerciceId) =>
+          naviguer({ nom: 'seance', seanceId: vue.seanceId, exerciceInitialId: exerciceId, depuisProgramme: true })
+        }
+        onVoirAccueil={() => naviguer({ nom: 'accueil' })}
       />
     )
   } else if (vue.nom === 'selection') {
@@ -129,6 +151,10 @@ function App() {
     contenu = (
       <SeanceScreen
         seanceId={vue.seanceId}
+        exerciceInitialId={vue.exerciceInitialId}
+        onVoirVueProgramme={
+          vue.depuisProgramme ? () => naviguer({ nom: 'vueProgramme', seanceId: vue.seanceId }) : undefined
+        }
         onTerminee={() => naviguer({ nom: 'finSeance', seanceId: vue.seanceId })}
         onAnnulee={() => naviguer({ nom: 'accueil' })}
         onVoirAccueil={() => naviguer({ nom: 'accueil' })}
