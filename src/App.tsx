@@ -35,6 +35,9 @@ const HistoriqueDetailScreen = lazy(() =>
 const ProgrammeScreen = lazy(() =>
   import('./features/programme/ProgrammeScreen').then((m) => ({ default: m.ProgrammeScreen })),
 )
+const ProgressionProgrammeScreen = lazy(() =>
+  import('./features/programme/ProgressionProgrammeScreen').then((m) => ({ default: m.ProgressionProgrammeScreen })),
+)
 
 function ChargementEcran() {
   return <div className="flex min-h-dvh items-center justify-center text-slate-400">Chargement…</div>
@@ -56,6 +59,7 @@ type Vue =
   | { nom: 'historique' }
   | { nom: 'historiqueDetail'; seanceId: number }
   | { nom: 'programme' }
+  | { nom: 'progressionProgramme' }
 
 function App() {
   const [vue, setVue] = useState<Vue>({ nom: 'chargement' })
@@ -115,6 +119,7 @@ function App() {
         onOuvrirGroupe={(groupe) => naviguer({ nom: 'groupeDetail', groupe })}
         onOuvrirHistorique={() => naviguer({ nom: 'historique' })}
         onOuvrirProgramme={() => naviguer({ nom: 'programme' })}
+        onOuvrirProgressionProgramme={() => naviguer({ nom: 'progressionProgramme' })}
       />
     )
   } else if (vue.nom === 'selection') {
@@ -205,6 +210,12 @@ function App() {
           onSupprimee={() => naviguer({ nom: 'historique' })}
           onReprise={() => naviguer({ nom: 'seance', seanceId: vue.seanceId })}
         />
+      </Suspense>
+    )
+  } else if (vue.nom === 'progressionProgramme') {
+    contenu = (
+      <Suspense fallback={<ChargementEcran />}>
+        <ProgressionProgrammeScreen onRetour={() => naviguer({ nom: 'accueil' })} />
       </Suspense>
     )
   } else {

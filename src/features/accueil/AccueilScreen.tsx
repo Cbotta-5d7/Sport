@@ -15,6 +15,7 @@ interface Props {
   onOuvrirGroupe: (groupe: GroupeMusculaire) => void
   onOuvrirHistorique: () => void
   onOuvrirProgramme: () => void
+  onOuvrirProgressionProgramme: () => void
 }
 
 const HEURES_BIENTOT_DISPONIBLE = 60
@@ -35,6 +36,7 @@ export function AccueilScreen({
   onOuvrirGroupe,
   onOuvrirHistorique,
   onOuvrirProgramme,
+  onOuvrirProgressionProgramme,
 }: Props) {
   const [tri, setTri] = useState(false)
   const [selection, setSelection] = useState<GroupeMusculaire[]>([])
@@ -110,6 +112,9 @@ export function AccueilScreen({
         </button>
         <button type="button" onClick={onOuvrirHistorique} className="min-h-14 rounded-xl border border-slate-300 px-2 text-base font-medium text-slate-700">
           Historique
+        </button>
+        <button type="button" onClick={onOuvrirProgressionProgramme} className="min-h-14 rounded-xl border border-slate-300 px-2 text-base font-medium text-slate-700">
+          📊 Avancement
         </button>
       </div>
 

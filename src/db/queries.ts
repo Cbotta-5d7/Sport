@@ -203,3 +203,27 @@ export async function seriesPourSeanceExercice(seanceExerciceId: number): Promis
     (a, b) => a.numeroSerie - b.numeroSerie,
   )
 }
+
+// Compte les séries de travail déjà faites pour un exercice sur TOUTE la journée, toutes séances
+// confondues : sert à afficher l'avancement par rapport au programme, peu importe dans quelle(s)
+// séance(s) les séries ont réellement été enregistrées.
+export async function seriesFaitesAujourdhuiPourExercice(
+  exerciceId: number,
+  reference = new Date(),
+): Promise<number> {
+  const seances = await db.seances.toArray()
+  const seancesAujourdhui = seances.filter((s) => joursDepuis(s.date, reference) === 0)
+  let total = 0
+  for (const seance of seancesAujourdhui) {
+    const seanceExercices = await db.seanceExercices
+      .where('seanceId')
+      .equals(seance.id)
+      .filter((se) => se.exerciceId === exerciceId)
+      .toArray()
+    for (const se of seanceExercices) {
+      const series = await db.series.where('seanceExerciceId').equals(se.id).toArray()
+      total += series.filter(estSerieDeTravail).length
+    }
+  }
+  return total
+}
